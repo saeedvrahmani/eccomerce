@@ -13,15 +13,7 @@ use PhpParser\Node\Stmt\TryCatch;
 
 class CommentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
 
-  
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request, Product $product)
     {
 
@@ -36,10 +28,7 @@ class CommentController extends Controller
         if (auth()->check()) {
             try {
                 DB::beginTransaction();
-
-
                 Comment::create([
-
                     'text' => $request->text,
                     'user_id' => auth()->id(),
                     'product_id' => $product->id,
@@ -55,7 +44,6 @@ class CommentController extends Controller
                         'rate' => $request->rate,
                     ]);
                 } else {
-
                     ProductRate::create([
                         'rate' => $request->rate,
                         'user_id' => auth()->id(),
@@ -64,7 +52,6 @@ class CommentController extends Controller
                 }
                 DB::commit();
             } catch (\Exception $ex) {
-
                 DB::rollBack();
                 alert()->error('مشکل در ثبت نظر', $ex->getMessage())->persistent('حله');
                 return redirect()->back();

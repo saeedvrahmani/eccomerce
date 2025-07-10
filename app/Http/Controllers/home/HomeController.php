@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\home;
 
-use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Product;
+use Illuminate\View\View;
+use App\Http\Controllers\Controller;
 
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index():View
     {
         $sliders = Banner::where('type', 'slider')
             ->where('is_active', 1)

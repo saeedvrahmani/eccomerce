@@ -1,35 +1,24 @@
 <?php
 
-use App\Http\Controllers\Admin\AttributeController;
-use App\Http\Controllers\admin\BannerController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\CommentController as AdminCommentController;
-use App\Http\Controllers\Admin\CouponController;
-use App\Http\Controllers\admin\ProductController;
-use App\Http\Controllers\admin\ProductImageController;
 use App\Http\Controllers\admin\tagController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\home\CartController;
-use App\Http\Controllers\home\CategoryController as HomeCategoryController;
-use App\Http\Controllers\home\CommentController;
-use App\Http\Controllers\home\CompareController;
 use App\Http\Controllers\home\HomeController;
-use App\Http\Controllers\home\ProductController as HomeProductController;
-use App\Http\Controllers\home\UserProfileController;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\admin\BannerController;
+use App\Http\Controllers\home\CommentController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\home\CompareController;
+use App\Http\Controllers\admin\ProductController;
 use App\Http\Controllers\home\WishlistController;
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\AttributeController;
+use App\Http\Controllers\home\UserProfileController;
+use App\Http\Controllers\admin\ProductImageController;
+use App\Http\Controllers\home\ProductController as HomeProductController;
+use App\Http\Controllers\Admin\CommentController as AdminCommentController;
+use App\Http\Controllers\home\CategoryController as HomeCategoryController;
 
 Route::get('/admin-panel/dashboard', function () {
     return view('admin.dashboard');
@@ -62,7 +51,7 @@ Route::prefix('admin-panel/management')->name('admin.')->group(function () {
 
 
 
-    // EDIT PRODUCT CATEGORY ROUTE 
+    // EDIT PRODUCT CATEGORY ROUTE
 
     Route::get('/products/{product}/category-edit', [ProductController::class, 'editCategory'])->name('products.category.edit');
     Route::put('/products/{product}/category-UPDATE', [ProductController::class, 'updateCategory'])->name('products.category.update');

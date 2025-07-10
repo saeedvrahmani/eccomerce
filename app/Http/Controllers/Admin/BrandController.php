@@ -2,45 +2,27 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\BrandRequest;
 use App\Models\Brand;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\View\View;
 
 class BrandController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): View
     {
         $brands = Brand::latest()->paginate(20);
-        return view('admin.brands.index' , compact('brands'));
+        return view('admin.brands.index', compact('brands'));
     }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         return view('admin.brands.create');
     }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function store(BrandRequest $request): string
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
-
+        $request->validated();
         Brand::create([
             'name' => $request->name,
             'is_active' => $request->is_active,
@@ -50,41 +32,20 @@ class BrandController extends Controller
         return redirect()->route('admin.brands.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Brand $brand)
+
+    public function show(Brand $brand): View
     {
-        return view('admin.brands.show' , compact('brand'));
+        return view('admin.brands.show', compact('brand'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Brand $brand)
+    public function edit(Brand $brand): View
     {
-        return view('admin.brands.edit' , compact('brand'));
+        return view('admin.brands.edit', compact('brand'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Brand $brand)
+    public function update(BrandRequest $request, Brand $brand):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
-
+        $request->validated();
         $brand->update([
             'name' => $request->name,
             'is_active' => $request->is_active,
@@ -94,14 +55,8 @@ class BrandController extends Controller
         return redirect()->route('admin.brands.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        //
+
     }
 }

@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Attribute;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\AttributeRequest;
 
 class AttributeController extends Controller
 {
@@ -20,11 +21,9 @@ class AttributeController extends Controller
         return view('admin.attributes.create');
     }
 
-    public function store(Request $request)
+    public function store(AttributeRequest $request):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
+        $request->validated();
 
         Attribute::create([
             'name' => $request->name
@@ -46,11 +45,9 @@ class AttributeController extends Controller
     }
 
 
-    public function update(Request $request, Attribute $attribute)
+    public function update(AttributeRequest $request, Attribute $attribute):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
+        $request->validated();
 
         $attribute->update([
             'name' => $request->name

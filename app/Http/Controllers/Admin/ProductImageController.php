@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Product;
+use Illuminate\View\View;
 use App\Models\ProductImage;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductImageRequest;
+use App\Http\Requests\AddProductImageRequest;
 
 class ProductImageController extends Controller
 {
-    public function upload($primaryImage, $images)
+    public function upload($primaryImage, $images):array
     {
         $fileNamePrimaryImage = generateFileName($primaryImage->getClientOriginalName());
 
@@ -19,7 +21,6 @@ class ProductImageController extends Controller
         $fileNameImages = [];
         foreach ($images as $image) {
             $fileNameImage = generateFileName($image->getClientOriginalName());
-
             $image->move(public_path(env('PRODUCT_IMAGES_UPLOAD_PATH')), $fileNameImage);
 
             array_push($fileNameImages, $fileNameImage);
@@ -28,16 +29,14 @@ class ProductImageController extends Controller
         return ['fileNamePrimaryImage' => $fileNamePrimaryImage, 'fileNameImages' => $fileNameImages];
     }
 
-    public function edit(Product $product)
+    public function edit(Product $product): View
     {
         return view('admin.products.edit_images', compact('product'));
     }
 
-    public function destroy(Request $request)
+    public function destroy(ProductImageRequest $request)
     {
-        $request->validate([
-            'image_id' => 'required|exists:product_images,id'
-        ]);
+        $request->validated();
 
         ProductImage::destroy($request->image_id);
 
@@ -45,11 +44,9 @@ class ProductImageController extends Controller
         return redirect()->back();
     }
 
-    public function setPrimary(Request $request, Product $product)
+    public function setPrimary(ProductImageRequest $request, Product $product)
     {
-        $request->validate([
-            'image_id' => 'required|exists:product_images,id'
-        ]);
+        $request->validated();
 
         $productImage = ProductImage::findOrFail($request->image_id);
         $product->update([
@@ -59,17 +56,13 @@ class ProductImageController extends Controller
         return redirect()->back();
     }
 
-    public function add(Request $request, Product $product)
+    public function add(AddProductImageRequest $request, Product $product)
     {
-        $request->validate([
-            'primary_image' => 'nullable',
-            'images.*' => 'nullable',
-        ]);
+        $request->validated();
 
         if ($request->primary_image == null && $request->images == null) {
             return redirect()->back()->withErrors(['msg' => 'تصویر یا تصاویر محصول الزامی هست']);
         }
-
         try {
             DB::beginTransaction();
 

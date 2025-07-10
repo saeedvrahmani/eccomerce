@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\home;
 
-use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Wishlist;
-use Illuminate\Http\Request;
+use Illuminate\View\View;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 
 class WishlistController extends Controller
 {
-  public function add(Product $product)
+  public function add(Product $product):RedirectResponse
   {
     if (auth()->check()) {
       if ($product->checkUserwishlist(auth()->id())) {
@@ -30,7 +31,7 @@ class WishlistController extends Controller
       return redirect()->back();
     }
   }
-  public function remove(Product $product)
+  public function remove(Product $product):RedirectResponse
   {
 
     if (auth()->check()) {
@@ -46,7 +47,8 @@ class WishlistController extends Controller
       return redirect()->back();
     }
   }
-  public function usersProfileIndex() {
+  public function usersProfileIndex():View
+  {
     $wishlist= Wishlist::where('user_id' , auth()->id())->get();
     return  view('home.users_profile.wishlist', compact('wishlist'));
   }

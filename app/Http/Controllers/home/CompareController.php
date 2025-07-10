@@ -4,11 +4,12 @@ namespace App\Http\Controllers\home;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CompareController extends Controller
 {
-    public function add(Product $product)
+    public function add(Product $product):RedirectResponse
     {
 
         if (session()->has('compareProducts')) {
@@ -37,7 +38,7 @@ class CompareController extends Controller
         alert()->warning('ابتدا محصولی را لیست مقایسه اضافه کنید');
         return redirect()->back();
     }
-    public function remove($productId)
+    public function remove($productId):RedirectResponse
     {
 
         if (session()->has('compareProducts')) {

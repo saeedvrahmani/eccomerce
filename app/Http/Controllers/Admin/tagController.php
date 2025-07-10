@@ -2,44 +2,30 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\TagRequest;
 use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\View\View;
 
 class TagController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+
+    public function index():view
     {
         $tags = Tag::latest()->paginate(20);
         return view('admin.tags.index' , compact('tags'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function create():View
     {
         return view('admin.tags.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function store(TagRequest $request):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
+        $request->validated();
 
         Tag::create([
             'name' => $request->name
@@ -49,40 +35,19 @@ class TagController extends Controller
         return redirect()->route('admin.tags.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Tag $tag)
+    public function show(Tag $tag):View
     {
         return view('admin.tags.show' , compact('tag'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Tag $tag)
+    public function edit(Tag $tag):View
     {
         return view('admin.tags.edit' , compact('tag'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Tag $tag)
+    public function update(TagRequest $request, Tag $tag):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required'
-        ]);
+        $request->validated();
 
         $tag->update([
             'name' => $request->name
@@ -92,14 +57,9 @@ class TagController extends Controller
         return redirect()->route('admin.tags.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function destroy($id)
     {
-        //
+
     }
 }

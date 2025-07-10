@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Carbon\Carbon;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Tag;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\View\View;
 use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use App\Models\ProductAttribute;
@@ -14,6 +15,9 @@ use App\Models\ProductVariation;
 use CreateProductVariationsTable;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\UpdateProductRequest;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductAttributeController;
 use App\Http\Controllers\Admin\ProductVariationController;
@@ -28,7 +32,7 @@ class ProductController extends Controller
     }
 
 
-    public function create()
+    public function create():View
     {
         $brands = Brand::all();
         $tags = Tag::all();
@@ -38,30 +42,11 @@ class ProductController extends Controller
     }
 
 
-    public function store(Request $request)
+    public function store(ProductRequest $request):RedirectResponse
     {
-        $request->validate([
-            'name' => 'required',
-            'brand_id' => 'required',
-            'is_active' => 'required',
-            'tag_ids' => 'required',
-            'description' => 'required',
-            'primary_image' => 'required',
-            'images' => 'required',
-            'images.*' => '',
-            'category_id' => 'required',
-            'attribute_ids' => 'required',
-            'attribute_ids.*' => 'required',
-            'variation_values' => 'required',
-            'variation_values.*.*' => 'required',
-            'variation_values.price.*' => 'integer',
-            'variation_values.quantity.*' => 'integer',
-            'delivery_amount' => 'required|integer',
-            'delivery_amount_per_product' => 'nullable|integer',
-        ]);
+        $request->validated();
         try {
             DB::beginTransaction();
-
             $productImageController = new ProductImageController();
             $fileNameImage = $productImageController->upload($request->primary_image, $request->images);
 
@@ -77,13 +62,12 @@ class ProductController extends Controller
             ]);
 
 
-                foreach ($fileNameImage['fileNameImages'] as $fileNameImage) {
-                    ProductImage::create([
-                        'product_id' => $product->id,
-                        'image' => $fileNameImage
-                    ]);
-                }
-
+            foreach ($fileNameImage['fileNameImages'] as $fileNameImage) {
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image' => $fileNameImage
+                ]);
+            }
 
 
             $productAttributeController = new ProductAttributeController();
@@ -106,63 +90,42 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Product $product)
+
+    public function show(Product $product): View
     {
         $productAttributes = $product->attributes()->with('attribute')->get();
         $productVariations = $product->variations;
         $images = $product->images;
 
-        return view('admin.products.show', compact('product', 'productAttributes', 'productVariations', 'images'));
+        return view('admin.products.show',
+            compact('product',
+                'productAttributes',
+                'productVariations',
+                'images'));
     }
 
 
-
-    public function edit(Product $product)
+    public function edit(Product $product):View
     {
         $brands = Brand::all();
         $tags = Tag::all();
         $productAttributes = $product->attributes()->with('attribute')->get();
         $productVariations = $product->variations;
 
-        return view('admin.products.edit', compact('product', 'brands', 'tags', 'productAttributes', 'productVariations'));
+        return view('admin.products.edit', compact(
+            'product',
+            'brands',
+            'tags',
+            'productAttributes',
+            'productVariations'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Product $product)
-    {
-        $request->validate([
-            'name' => 'required',
-            'brand_id' => 'required|exists:brands,id',
-            'is_active' => 'required',
-            'tag_ids' => 'required',
-            'tag_ids.*' => 'exists:tags,id',
-            'description' => 'required',
-            'attribute_values' => 'required',
-            'variation_values' => 'required',
-            'variation_values.*.price' => 'required|integer',
-            'variation_values.*.quantity' => 'required|integer',
-            'variation_values.*.sale_price' => 'nullable|integer',
-            'variation_values.*.date_on_sale_from' => 'nullable|date',
-            'variation_values.*.date_on_sale_to' => 'nullable|date',
-            'delivery_amount' => 'required|integer',
-            'delivery_amount_per_product' => 'nullable|integer',
-        ]);
 
+    public function update(UpdateProductRequest $request, Product $product):RedirectResponse
+    {
+        $request->validated();
         try {
             DB::beginTransaction();
-
             $product->update([
                 'name' => $request->name,
                 'brand_id' => $request->brand_id,
@@ -191,35 +154,22 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function destroy($id)
     {
         //
     }
 
-    public function editCategory(Request $request, Product $product)
+    public function editCategory(Request $request, Product $product):View
     {
         $categories = Category::where('parent_id', '!=', 0)->get();
         return view('admin.products.edit_category', compact('product', 'categories'));
     }
 
-    public function updateCategory(Request $request, Product $product)
+    public function updateCategory(UpdateCategoryRequest $request, Product $product):RedirectResponse
     {
-        // dd($request->all());
-        $request->validate([
-            'category_id' => 'required',
-            'attribute_ids' => 'required',
-            'attribute_ids.*' => 'required',
-            'variation_values' => 'required',
-            'variation_values.*.*' => 'required',
-            'variation_values.price.*' => 'integer',
-            'variation_values.quantity.*' => 'integer'
-        ]);
+
+        $request->validated();
         try {
             DB::beginTransaction();
 

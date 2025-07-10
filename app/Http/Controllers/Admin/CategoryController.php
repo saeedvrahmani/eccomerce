@@ -3,59 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Category;
+use Illuminate\View\View;
 use App\Models\Attribute;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CategotyRequest;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(): View
     {
         $categories = Category::latest()->paginate(20);
         return view('admin.categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function create(): View
     {
-        $parentCategories = Category::where('parent_id', 0)->get();
+        $parentCategories = Category::where('parent_id', 0)
+            ->get();
         $attributes = Attribute::all();
-
-        return view('admin.categories.create', compact('parentCategories', 'attributes'));
+        return view('admin.categories.create',
+            compact('parentCategories', 'attributes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function store(CategotyRequest $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'slug' => 'required|unique:categories,slug',
-            'parent_id' => 'required',
-            'attribute_ids' => 'required',
-            'attribute_ids.*' => 'exists:attributes,id',
-            'attribute_is_filter_ids' => 'required',
-            'attribute_is_filter_ids.*' => 'exists:attributes,id',
-            'variation_id' => 'required|exists:attributes,id',
-        ]);
-
+        $request->validated();
         try {
             DB::beginTransaction();
-
             $category = Category::create([
                 'name' => $request->name,
                 'slug' => $request->slug,
@@ -63,7 +38,6 @@ class CategoryController extends Controller
                 'icon' => $request->icon,
                 'description' => $request->description,
             ]);
-
             foreach ($request->attribute_ids as $attributeId) {
                 $attribute = Attribute::findOrFail($attributeId);
                 $attribute->categories()->attach($category->id, [
@@ -78,59 +52,28 @@ class CategoryController extends Controller
             alert()->error('مشکل در ایجاد دسته بندی', $ex->getMessage())->persistent('حله');
             return redirect()->back();
         }
-
         alert()->success('دسته بندی مورد نظر ایجاد شد', 'باتشکر');
         return redirect()->route('admin.categories.index');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Category $category)
+    public function show(Category $category): View
     {
         return view('admin.categories.show', compact('category'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Category $category)
+    public function edit(Category $category): View
     {
         $parentCategories = Category::where('parent_id', 0)->get();
         $attributes = Attribute::all();
-
         return view('admin.categories.edit', compact('category', 'parentCategories', 'attributes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Category $category)
+    public function update(CategotyRequest $request, Category $category)
     {
-        $request->validate([
-            'name' => 'required',
-            'slug' => 'required|unique:categories,slug,' . $category->id,
-            'parent_id' => 'required',
-            'attribute_ids' => 'required',
-            'attribute_ids.*' => 'exists:attributes,id',
-            'attribute_is_filter_ids' => 'required',
-            'attribute_is_filter_ids.*' => 'exists:attributes,id',
-            'variation_id' => 'required|exists:attributes,id',
-        ]);
+        $request->validated();
 
         try {
             DB::beginTransaction();
-
             $category->update([
                 'name' => $request->name,
                 'slug' => $request->slug,
@@ -160,21 +103,14 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        //
     }
 
-    public function getCategoryAttributes(Category $category)
+    public function getCategoryAttributes(Category $category): array
     {
-        $attributes = $category->attributes()->wherePivot('is_variation' ,0)->get();
-        $variation = $category->attributes()->wherePivot('is_variation' ,1)->first();
-        return ['attributes' => $attributes , 'variation' => $variation];
+        $attributes = $category->attributes()->wherePivot('is_variation', 0)->get();
+        $variation = $category->attributes()->wherePivot('is_variation', 1)->first();
+        return ['attributes' => $attributes, 'variation' => $variation];
     }
 }
