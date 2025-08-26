@@ -5,14 +5,22 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Banner;
 use App\Http\Requests\BannerRequest;
 use App\Http\Controllers\Controller;
+use App\Services\BannerService;
 use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
 {
 
+    protected BannerService $bannerService;
+
+    public function __construct(BannerService $bannerService)
+    {
+        $this->bannerService = $bannerService;
+    }
+
     public function index()
     {
-        $banners = Banner::latest()->paginate(20);
+        $banners = $this->bannerService->paginate(15);
         return view('admin.banners.index', compact('banners'));
     }
 
@@ -21,26 +29,14 @@ class BannerController extends Controller
         return view('admin.banners.create');
     }
 
-
     public function store(BannerRequest $request)
     {
-        $request->validated();
-
-        $fileNameImage = generateFileName($request->image->getClientOriginalName());
-        $request->image->move(public_path(env('BANNER_IMAGES_UPLOAD_PATH')), $fileNameImage);
-
-        Banner::create([
-            'image' => $fileNameImage,
-            'title' => $request->title,
-            'text' => $request->text,
-            'priority' => $request->priority,
-            'is_active' => $request->is_active,
-            'type' => $request->type,
-            'button_text' => $request->button_text,
-            'button_link' => $request->button_link,
-            'button_icon' => $request->button_icon,
-        ]);
-
+        try {
+            $this->bannerService->create($request->validated());
+        } catch (\Exception $ex) {
+            alert()->error('مشکل در ایجاد بنر', $ex->getMessage())->persistent('حله');
+            return redirect()->back();
+        }
         alert()->success('بنر مورد نظر ایجاد شد', 'باتشکر');
         return redirect()->route('admin.banners.index');
     }
@@ -57,29 +53,15 @@ class BannerController extends Controller
 
     public function update(BannerRequest $request, Banner $banner)
     {
-        $request->validated();
-
-        if ($request->has('image')) {
-            $fileNameImage = generateFileName($request->image->getClientOriginalName());
-            $request->image->move(public_path(env('BANNER_IMAGES_UPLOAD_PATH')), $fileNameImage);
+        try {
+            $this->bannerService->updateModel($banner,$request->validated());
+        }catch (\Exception $ex){
+            alert()->error('مشکل در ایجاد بنر', $ex->getMessage())->persistent('حله');
+            return redirect()->back();
         }
-
-        $banner->update([
-            'image' => $request->has('image') ? $fileNameImage : $banner->image,
-            'title' => $request->title,
-            'text' => $request->text,
-            'priority' => $request->priority,
-            'is_active' => $request->is_active,
-            'type' => $request->type,
-            'button_text' => $request->button_text,
-            'button_link' => $request->button_link,
-            'button_icon' => $request->button_icon,
-        ]);
-
         alert()->success('بنر مورد نظر ویرایش شد', 'باتشکر');
         return redirect()->route('admin.banners.index');
     }
-
     public function destroy(Banner $banner)
     {
         $banner->delete();

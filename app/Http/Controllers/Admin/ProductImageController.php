@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Product;
+use App\Services\products\ProductImageService;
 use Illuminate\View\View;
 use App\Models\ProductImage;
 use Illuminate\Support\Facades\DB;
@@ -12,23 +13,6 @@ use App\Http\Requests\AddProductImageRequest;
 
 class ProductImageController extends Controller
 {
-    public function upload($primaryImage, $images):array
-    {
-        $fileNamePrimaryImage = generateFileName($primaryImage->getClientOriginalName());
-
-        $primaryImage->move(public_path(env('PRODUCT_IMAGES_UPLOAD_PATH')), $fileNamePrimaryImage);
-
-        $fileNameImages = [];
-        foreach ($images as $image) {
-            $fileNameImage = generateFileName($image->getClientOriginalName());
-            $image->move(public_path(env('PRODUCT_IMAGES_UPLOAD_PATH')), $fileNameImage);
-
-            array_push($fileNameImages, $fileNameImage);
-        }
-
-        return ['fileNamePrimaryImage' => $fileNamePrimaryImage, 'fileNameImages' => $fileNameImages];
-    }
-
     public function edit(Product $product): View
     {
         return view('admin.products.edit_images', compact('product'));
@@ -101,3 +85,5 @@ class ProductImageController extends Controller
         return redirect()->back();
     }
 }
+
+

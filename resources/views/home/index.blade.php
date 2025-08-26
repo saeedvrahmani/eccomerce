@@ -30,10 +30,8 @@
                 });
                 variationPriceDiv.append(spanPrice);
             }
-
-            $('.quantity-input').attr('data-max' , variation.quantity);
+            $('.quantity-input').attr('data-max', variation.quantity);
             $('.quantity-input').val(1);
-
         });
     </script>
 @endsection
@@ -77,7 +75,6 @@
     <div class="banner-area pt-100 pb-65">
         <div class="container">
             <div class="row">
-
                 @foreach ($indexTopbanner->chunk(3)->first() as $banner)
                     <div class="col-lg-4 col-md-4">
                         <div class="single-banner mb-30 scroll-zoom">
@@ -107,7 +104,6 @@
             </div>
         </div>
     </div>
-
     <div class="product-area pb-70">
         <div class="container">
             <div class="section-title text-center pb-40">
@@ -394,10 +390,10 @@
                                     </ul>
                                 </div>
 
-                                <form action="{{ route('home.cart.add') }}" method="POST"> 
+                                <form action="{{ route('home.cart.add') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                    
+
                                     @if($product->quantity_check)
                                         @php
                                             if($product->sale_check)
@@ -424,7 +420,7 @@
                                         <div class="pro-details-quality">
                                             <div class="cart-plus-minus">
                                                 <input class="cart-plus-minus-box quantity-input" type="text" name="qtybutton" value="1" data-max="5" />
-                                               
+
                                             </div>
                                             <div class="pro-details-cart">
                                                 <button type="submit">افزودن به سبد خرید</button>

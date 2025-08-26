@@ -1,0 +1,15 @@
+{
+  "public/images/user.jpg": {
+    "file": "assets/user-B-_nNTdd.jpg",
+    "src": "public/images/user.jpg"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CaRgnl63.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "assets": [
+      "assets/user-B-_nNTdd.jpg"
+    ]
+  }
+}

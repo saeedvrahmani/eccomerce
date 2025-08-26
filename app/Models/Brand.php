@@ -11,28 +11,23 @@ class Brand extends Model
     use HasFactory, Sluggable;
 
     protected $table = "brands";
-    protected $guarded = [];
+    protected $fillable = ['name', 'is_active'];
 
-    
-        use Sluggable;
-    
-        /**
-         * Return the sluggable configuration array for this model.
-         *
-         * @return array
-         */
-        public function sluggable(): array
-        {
-            return [
-                'slug' => [
-                    'source' => 'name'
-                ]
-            ];
-        }
+    use Sluggable;
 
-        public function getIsActiveAttribute($is_active){
+    public function sluggable(): array
+    {
+        return [
+            'slug' => [
+                'source' => 'name'
+            ]
+        ];
+    }
 
-            return $is_active ?'فعال' : 'غیر فعال';
-        }
-    
+    public function getIsActiveAttribute($is_active)
+    {
+
+        return $is_active ? 'فعال' : 'غیر فعال';
+    }
+
 }

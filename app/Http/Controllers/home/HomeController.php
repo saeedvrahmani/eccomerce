@@ -16,10 +16,12 @@ class HomeController extends Controller
             ->where('is_active', 1)
             ->orderBy('priority')
             ->get();
+
         $indexTopbanner = Banner::where('type', 'index-top')
             ->where('is_active', 1)
             ->orderBy('priority')
             ->get();
+
         $indexBottombanner = Banner::where('type', 'index-bottom')
             ->where('is_active', 1)
             ->orderBy('priority')

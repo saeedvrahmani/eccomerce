@@ -2,101 +2,60 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Requests\UpdateCategoryRequest;
-use App\Models\Tag;
-use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\View\View;
-use App\Models\ProductImage;
 use Illuminate\Http\Request;
-use App\Models\ProductAttribute;
-use App\Models\ProductVariation;
-use CreateProductVariationsTable;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ProductRequest;
 use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\ProductRequest;
+use App\Services\products\ProductService;
 use App\Http\Requests\UpdateProductRequest;
-use App\Http\Controllers\Admin\ProductImageController;
-use App\Http\Controllers\Admin\ProductAttributeController;
-use App\Http\Controllers\Admin\ProductVariationController;
+use App\Http\Requests\UpdateCategoryRequest;
+use App\Services\products\ProductAttributeService;
+use App\Services\products\ProductVariationService;
 
 class ProductController extends Controller
 {
+    protected ProductVariationService $productVariationService;
+    protected ProductAttributeService $productAttributeService;
 
-    public function index()
+    protected ProductService $productService;
+
+    public function __construct(ProductService $productService)
     {
-        $products = Product::latest()->paginate(20);
+        $this->productService = $productService;
+    }
+    public function index(): View
+    {
+        $products = $this->productService->paginate(20);
         return view('admin.products.index', compact('products'));
     }
-
-
-    public function create():View
+    public function create(): View
     {
-        $brands = Brand::all();
-        $tags = Tag::all();
-        $categories = Category::where('parent_id', '!=', 0)->get();
-
+        list($brands, $tags, $categories) = $this->productService->getCreateFormData();
         return view('admin.products.create', compact('brands', 'tags', 'categories'));
     }
 
-
-    public function store(ProductRequest $request):RedirectResponse
+    public function store(ProductRequest $request): RedirectResponse
     {
-        $request->validated();
         try {
             DB::beginTransaction();
-            $productImageController = new ProductImageController();
-            $fileNameImage = $productImageController->upload($request->primary_image, $request->images);
-
-            $product = Product::create([
-                'name' => $request->name,
-                'brand_id' => $request->brand_id,
-                'category_id' => $request->category_id,
-                'primary_image' => $fileNameImage['fileNamePrimaryImage'],
-                'description' => $request->description,
-                'is_active' => $request->is_active,
-                'delivery_amount' => $request->delivery_amount,
-                'delivery_amount_per_product' => $request->delivery_amount_per_product,
-            ]);
-
-
-            foreach ($fileNameImage['fileNameImages'] as $fileNameImage) {
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'image' => $fileNameImage
-                ]);
-            }
-
-
-            $productAttributeController = new ProductAttributeController();
-            $productAttributeController->store($request->attribute_ids, $product);
-
-            $category = Category::find($request->category_id);
-            $productVariationController = new ProductVariationController();
-            $productVariationController->store($request->variation_values, $category->attributes()->wherePivot('is_variation', 1)->first()->id, $product);
-
-            $product->tags()->attach($request->tag_ids);
-
+            $this->productService->storeProductWithRelations($request);
             DB::commit();
         } catch (\Exception $ex) {
             DB::rollBack();
             alert()->error('مشکل در ایجاد محصول', $ex->getMessage())->persistent('حله');
             return redirect()->back();
         }
-
         alert()->success('محصول مورد نظر ایجاد شد', 'باتشکر');
         return redirect()->route('admin.products.index');
     }
 
-
     public function show(Product $product): View
     {
-        $productAttributes = $product->attributes()->with('attribute')->get();
-        $productVariations = $product->variations;
-        $images = $product->images;
-
+        list($productAttributes, $productVariations, $images) = $this->productService->getShowData($product);
         return view('admin.products.show',
             compact('product',
                 'productAttributes',
@@ -104,14 +63,9 @@ class ProductController extends Controller
                 'images'));
     }
 
-
-    public function edit(Product $product):View
+    public function edit(Product $product): View
     {
-        $brands = Brand::all();
-        $tags = Tag::all();
-        $productAttributes = $product->attributes()->with('attribute')->get();
-        $productVariations = $product->variations;
-
+        list($brands, $tags, $productAttributes, $productVariations) = $this->productService->getEditData($product);
         return view('admin.products.edit', compact(
             'product',
             'brands',
@@ -120,78 +74,38 @@ class ProductController extends Controller
             'productVariations'));
     }
 
-
     public function update(UpdateProductRequest $request, Product $product):RedirectResponse
     {
-        $request->validated();
         try {
-            DB::beginTransaction();
-            $product->update([
-                'name' => $request->name,
-                'brand_id' => $request->brand_id,
-                'description' => $request->description,
-                'is_active' => $request->is_active,
-                'delivery_amount' => $request->delivery_amount,
-                'delivery_amount_per_product' => $request->delivery_amount_per_product,
-            ]);
-
-            $productAttributeController = new ProductAttributeController();
-            $productAttributeController->update($request->attribute_values);
-
-            $productVariationController = new ProductVariationController();
-            $productVariationController->update($request->variation_values);
-
-            $product->tags()->sync($request->tag_ids);
-
-            DB::commit();
+        $request->validated();
+        $this->productService->updateProductWithRelations($product, $request);
         } catch (\Exception $ex) {
             DB::rollBack();
             alert()->error('مشکل در ویرایش محصول', $ex->getMessage())->persistent('حله');
             return redirect()->back();
         }
-
         alert()->success('محصول مورد نظر ویرایش شد', 'باتشکر');
         return redirect()->route('admin.products.index');
     }
 
-
-    public function destroy($id)
-    {
-        //
-    }
-
-    public function editCategory(Request $request, Product $product):View
+    public function editCategory(Request $request, Product $product): View
     {
         $categories = Category::where('parent_id', '!=', 0)->get();
         return view('admin.products.edit_category', compact('product', 'categories'));
     }
 
-    public function updateCategory(UpdateCategoryRequest $request, Product $product):RedirectResponse
+    public function updateCategory(UpdateCategoryRequest $request, Product $product): RedirectResponse
     {
 
-        $request->validated();
         try {
-            DB::beginTransaction();
-
-            $product->update([
-                'category_id' => $request->category_id
-            ]);
-
-            $productAttributeController = new ProductAttributeController();
-            $productAttributeController->change($request->attribute_ids, $product);
-
-            $category = Category::find($request->category_id);
-            $productVariationController = new ProductVariationController();
-            $productVariationController->change($request->variation_values, $category->attributes()->wherePivot('is_variation', 1)->first()->id, $product);
-
-            DB::commit();
+            $this->productService->updateCategory($product, $request);
         } catch (\Exception $ex) {
             DB::rollBack();
             alert()->error('مشکل در ایجاد محصول', $ex->getMessage())->persistent('حله');
             return redirect()->back();
         }
-
         alert()->success('محصول مورد نظر ایجاد شد', 'باتشکر');
         return redirect()->route('admin.products.index');
     }
+
 }

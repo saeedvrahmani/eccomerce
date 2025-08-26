@@ -16,17 +16,8 @@ class CommentController extends Controller
         $comments = Comment::latest()->paginate(20);
         return view('admin.comments.index', compact('comments'));
     }
-    public function create()
-    {
-
-    }
-    public function store(Request $request)
-    {
-        //
-    }
     public function show(Comment $comment):View
     {
-
         return view('admin.comments.show', compact('comment'));
     }
     public function edit($id)

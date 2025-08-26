@@ -16,11 +16,6 @@ class Product extends Model
 
     use Sluggable;
 
-    /**
-     * Return the sluggable configuration array for this model.
-     *
-     * @return array
-     */
     public function sluggable(): array
     {
         return [
@@ -52,9 +47,9 @@ class Product extends Model
     public function scopeFilter($query)
     {
         if (request()->has('attribute')) {
-            foreach (request()->attribute as $attribue) {
-                $query->whereHas('attributes', function ($query) use ($attribue) {
-                    foreach (explode('-', $attribue) as $index => $item) {
+            foreach (request()->attribute as $attribute) {
+                $query->whereHas('attributes', function ($query) use ($attribute) {
+                    foreach (explode('-', $attribute) as $index => $item) {
                         if ($index == 0) {
                             $query->where('value', $item);
                         } else {

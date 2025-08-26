@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services;
+
+
+
+use App\Models\Category;
+use App\Services\Base\BaseService;
+use Illuminate\Support\Facades\DB;
+use App\Repositories\BaseRepository;
+use Illuminate\Database\Eloquent\Model;
+use App\Repositories\CategoryRepository;
+
+
+class CategoryService extends BaseService
+{
+    protected BaseRepository $repo;
+
+    public function __construct(CategoryRepository $repo)
+    {
+        parent::__construct($repo);
+        $this->repo = $repo;
+    }
+
+    public function create(array $input): Model
+    {
+        return DB::transaction(function () use ($input) {
+            $category = $this->repo->create($this->extractCategoryFields($input));
+            $this->syncAttributes($category, $input);
+            return $category;
+        });
+    }
+
+    public function updateModel(Category $category, array $input): bool
+    {
+        return DB::transaction(function () use ($category, $input) {
+            $category->update($this->extractCategoryFields($input));
+            $category->attributes()->detach();
+            $this->syncAttributes($category, $input);
+        });
+    }
+
+    protected function extractCategoryFields(array $input): array
+    {
+        return [
+            'name' => $input['name'],
+            'slug' => $input['slug'],
+            'parent_id' => $input['parent_id'],
+            'icon' => $input['icon'],
+            'description' => $input['description'],
+        ];
+    }
+
+    protected function syncAttributes(Category $category, array $input): void
+    {
+        foreach ($input['attribute_ids'] as $attributeId) {
+            $category->attributes()->attach($attributeId, [
+                'is_filter' => in_array($attributeId, $input['attribute_is_filter_ids'] ?? []) ? 1 : 0,
+                'is_variation' => ($input['variation_id'] ?? null) == $attributeId ? 1 : 0,
+            ]);
+        }
+    }
+
+    public function getData(): array
+    {
+        return [
+            'parentCategories' => Category::where('parent_id', 0)->get(),
+            'attributes' => $this->repo->all(),
+        ];
+    }
+
+    public function getCategoryAttributes(Category $category): array
+    {
+        return [
+            'attributes' => $category->attributes()->wherePivot('is_variation', 0)->get(),
+            'variation' => $category->attributes()->wherePivot('is_variation', 1)->first()
+        ];
+    }
+}

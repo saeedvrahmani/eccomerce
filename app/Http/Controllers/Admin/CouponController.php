@@ -40,21 +40,6 @@ class CouponController extends Controller
         return redirect()->back();
     }
 
-    public function show($id)
-    {
-
-    }
-    public function edit($id)
-    {
-        //
-    }
-
-
-    public function update(CouponRequest $request, $id)
-    {
-
-    }
-
     public function destroy(Coupon $coupons)
     {
         $coupons->delete();

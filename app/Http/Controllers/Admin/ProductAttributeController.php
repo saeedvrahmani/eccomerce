@@ -2,43 +2,30 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\products\ProductAttributeService;
 use Illuminate\Http\Request;
 use App\Models\ProductAttribute;
 use App\Http\Controllers\Controller;
 
 class ProductAttributeController extends Controller
 {
+    protected ProductAttributeService $attributeService;
+    public  function __construct(ProductAttributeService $attributeService)
+    {
+        $this->attributeService = $attributeService;
+    }
     public function store($attributes, $product)
     {
-        foreach ($attributes as $key => $value) {
-            ProductAttribute::create([
-                'product_id' => $product->id,
-                'attribute_id' => $key,
-                'value' => $value
-            ]);
-        }
+       $this->attributeService->store($attributes,$product);
     }
 
     public function update($attributeIds)
     {
-        foreach ($attributeIds as $key => $value) {
-            $productAttibute = ProductAttribute::findOrFail($key);
-            $productAttibute->update([
-                'value' => $value
-            ]);
-        }
+       $this->attributeService->update($attributeIds);
     }
 
     public function change($attributes, $product)
     {
-        ProductAttribute::where('product_id' , $product->id)->delete();
-
-        foreach ($attributes as $key => $value) {
-            ProductAttribute::create([
-                'product_id' => $product->id,
-                'attribute_id' => $key,
-                'value' => $value
-            ]);
-        }
+   $this->attributeService->change($attributes,$product);
     }
 }
