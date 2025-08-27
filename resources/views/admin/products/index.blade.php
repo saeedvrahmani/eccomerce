@@ -85,7 +85,7 @@
             </div>
 
             <div class="d-flex justify-content-center mt-5">
-                {{ $products->render() }}
+{{--                {{ $products->render() }}--}}
             </div>
         </div>
     </div>

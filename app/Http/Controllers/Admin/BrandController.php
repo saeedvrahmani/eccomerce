@@ -47,8 +47,9 @@ class BrandController extends Controller
         return view('admin.brands.edit', compact('brand'));
     }
 
-    public function update(BrandRequest $request, Brand $brandId): RedirectResponse
+    public function update(BrandRequest $request, $brandId): RedirectResponse
     {
+//        dd($request);
         $this->brandService->update($brandId, $request->validated());
         alert()->success('برند مورد نظر ویرایش شد', 'باتشکر');
         return redirect()->route('admin.brands.index');

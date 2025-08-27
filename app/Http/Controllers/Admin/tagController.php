@@ -32,8 +32,8 @@ class TagController extends Controller
 
     public function store(TagRequest $request): RedirectResponse
     {
-        $request->validated();
-        $this->tagService->create($request);
+
+        $this->tagService->create($request->validated());
 
         alert()->success('تگ مورد نظر ایجاد شد', 'باتشکر');
         return redirect()->route('admin.tags.index');
@@ -49,7 +49,7 @@ class TagController extends Controller
         return view('admin.tags.edit', compact('tag'));
     }
 
-    public function update(TagRequest $request, Tag $tagId): RedirectResponse
+    public function update(TagRequest $request,  $tagId): RedirectResponse
     {
 
         $this->tagService->update($tagId , $request->validated());

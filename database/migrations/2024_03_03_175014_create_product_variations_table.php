@@ -23,7 +23,7 @@ class CreateProductVariationsTable extends Migration
             $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
             $table->string('value');
             $table->unsignedInteger('price')->default(0);
-            $table->unsignedInteger('quantitiy')->default(0);
+            $table->unsignedInteger('quantity')->default(0);
             $table->string('sku')->nullable();
             $table->unsignedInteger('sale_price')->nullable();
             $table->timestamp('date_on_sale_from')->nullable();

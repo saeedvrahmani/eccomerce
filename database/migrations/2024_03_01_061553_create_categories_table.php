@@ -21,6 +21,7 @@ class CreateCategoriesTable extends Migration
             $table->string('icon')->nullable();
             $table->string('slug')->unique()->nullable();
             $table->boolean('is_active')->default(1);
+            $table->boolean('parent_id');
 
             $table->timestamps();
         });

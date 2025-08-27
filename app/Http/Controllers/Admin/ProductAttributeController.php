@@ -21,7 +21,7 @@ class ProductAttributeController extends Controller
 
     public function update($attributeIds)
     {
-       $this->attributeService->update($attributeIds);
+       $this->attributeService->updateAttributes($attributeIds);
     }
 
     public function change($attributes, $product)

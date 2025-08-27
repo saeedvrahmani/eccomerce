@@ -14,6 +14,7 @@ class AddProductImageRequest extends FormRequest
 
     public function rules()
     {
+
         return [
             'primary_image' => 'nullable',
             'images.*' => 'nullable',

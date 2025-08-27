@@ -34,9 +34,9 @@ class ProductImageService extends BaseService
             ]);
         }
     }
-    public function uploadBannerImage(array $input): string
+    public function uploadBannerImage(array $request): string
     {
-     return $this->storeFile($input['image'],$this->bannerUploadPath);
+     return $this->storeFile($request['image'],$this->bannerUploadPath);
     }
 
     public function storeFile($file , string $path): string

@@ -3,10 +3,12 @@
 namespace App\Services\products;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Services\CategoryService;
 use App\Services\Base\BaseService;
 use App\Repositories\BaseRepository;
 use App\Repositories\ProductVariationRepository;
+use Illuminate\Database\Eloquent\Model;
 
 class ProductVariationService extends BaseService
 {
@@ -18,9 +20,9 @@ class ProductVariationService extends BaseService
         $this->repo = $repo;
         $this->categoryService =$categoryService;
     }
-    public function store(array $variations, Category $category, $product): void
+    public function store(array $variations, $category, $product)
     {
-        $category = $this->categoryService->find($category->category_id);
+        $category = $this->categoryService->find($category);
         $variationAttribute = $category->attributes()->wherePivot('is_variation', 1)->first();
         $counter = count($variations['value']);
         for ($i = 0; $i < $counter; $i++) {
@@ -35,7 +37,7 @@ class ProductVariationService extends BaseService
         }
     }
 
-    public function update($variationIds)
+    public function updateProductVariation( $variationIds)
     {
         foreach ($variationIds as $key => $value) {
             $productVariation = $this->repo->find($key);
@@ -50,7 +52,7 @@ class ProductVariationService extends BaseService
         }
     }
 
-    public function delete(Product $product):void
+    public function delete($product):void
     {
          $this->repo->delete($product);
     }

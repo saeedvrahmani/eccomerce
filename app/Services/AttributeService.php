@@ -26,7 +26,7 @@ class AttributeService extends BaseService
     {
         return $this->repo->create($input);
     }
-    public function update(Attribute $attribute, array $input)
+    public function update( $attribute, array $input)
     {
         return $this->repo->updateModel($attribute, $input);
     }

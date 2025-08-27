@@ -15,7 +15,9 @@ class CategotyRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'slug' => 'required|unique:categories,slug',
+            'slug' => 'required',
+            'icon' =>'nullable',
+            'description' =>'nullable',
             'parent_id' => 'required',
             'attribute_ids' => 'required',
             'attribute_ids.*' => 'exists:attributes,id',

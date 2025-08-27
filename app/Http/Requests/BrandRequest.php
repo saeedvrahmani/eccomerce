@@ -16,7 +16,8 @@ class BrandRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required'
+            'name' => 'required',
+            'is_active' => 'bool'
         ];
     }
 }

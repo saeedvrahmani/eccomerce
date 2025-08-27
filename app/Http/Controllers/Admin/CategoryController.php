@@ -23,7 +23,9 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        list($parentCategories, $attributes) = $this->categoryService->getData();
+
+        ['parentCategories' =>$parentCategories,'attributes'=> $attributes] = $this->categoryService->getData();
+
         return view('admin.categories.create',
             compact('parentCategories', 'attributes'));
     }
@@ -47,7 +49,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category): View
     {
-        list($parentCategories, $attributes) = $this->categoryService->getData();
+        ['parentCategories' =>$parentCategories, 'attributes' =>$attributes] = $this->categoryService->getData();
         return view('admin.categories.edit', compact('category', 'parentCategories', 'attributes'));
     }
 

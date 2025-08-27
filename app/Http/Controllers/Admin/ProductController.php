@@ -26,15 +26,17 @@ class ProductController extends Controller
     public function __construct(ProductService $productService)
     {
         $this->productService = $productService;
+
     }
     public function index(): View
     {
+
         $products = $this->productService->paginate(20);
         return view('admin.products.index', compact('products'));
     }
     public function create(): View
     {
-        list($brands, $tags, $categories) = $this->productService->getCreateFormData();
+        ['brands' =>$brands,'tags'=> $tags,'categories'=> $categories] = $this->productService->getCreateFormData();
         return view('admin.products.create', compact('brands', 'tags', 'categories'));
     }
 
@@ -74,11 +76,10 @@ class ProductController extends Controller
             'productVariations'));
     }
 
-    public function update(UpdateProductRequest $request, Product $product):RedirectResponse
+    public function update(UpdateProductRequest $request,  $product):RedirectResponse
     {
         try {
-        $request->validated();
-        $this->productService->updateProductWithRelations($product, $request);
+        $this->productService->updateProductWithRelations($product, $request->validated());
         } catch (\Exception $ex) {
             DB::rollBack();
             alert()->error('مشکل در ویرایش محصول', $ex->getMessage())->persistent('حله');
@@ -88,7 +89,7 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index');
     }
 
-    public function editCategory(Request $request, Product $product): View
+    public function editCategory(Product $product): View
     {
         $categories = Category::where('parent_id', '!=', 0)->get();
         return view('admin.products.edit_category', compact('product', 'categories'));

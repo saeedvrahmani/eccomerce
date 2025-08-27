@@ -5,6 +5,8 @@ namespace App\Services\products;
 
 use App\Models\Product;
 use App\Models\Category;
+use App\Services\BrandService;
+use App\Services\TagService;
 use Illuminate\Support\Facades\DB;
 use App\Services\Base\BaseService;
 use App\Repositories\BaseRepository;
@@ -18,25 +20,32 @@ class ProductService extends BaseService
     protected ProductImageService $productImageService;
     protected ProductVariationService $productVariationService;
     protected ProductAttributeService $productAttributeService;
+    protected TagService $tagService;
+    protected BrandService $brandService;
 
     public function __construct(
         ProductRepository       $repo,
         ProductImageService     $productImageService,
         ProductVariationService $productVariationService,
-        ProductAttributeService $productAttributeService
+        ProductAttributeService $productAttributeService,
+        BrandService            $brandService,
+        TagService              $tagService
     )
     {
         parent::__construct($repo);
         $this->productImageService = $productImageService;
         $this->productAttributeService = $productAttributeService;
         $this->productVariationService = $productVariationService;
-
+        $this->brandService = $brandService;
+        $this->tagService = $tagService;
     }
 
     public function getCreateFormData(): array
     {
         list($brands, $tags) = $this->getBrandAndTag();
+
         $categories = Category::where('parent_id', '!=', 0)->get();
+
         return [
             'brands' => $brands,
             'tags' => $tags,
@@ -47,25 +56,26 @@ class ProductService extends BaseService
     public function storeProductWithRelations(ProductRequest $request): Product
     {
         $validated = $request->validated();
-        $fileNameImage = $this->productImageService->upload($request->primary_image, $request->images);
+        $fileNameImage = $this->productImageService->upload($request['primary_image'], $request['images']);
         $product = $this->create(array_merge($validated, ['primary_image' => $fileNameImage['fileNamePrimaryImage']]
         ));
         $this->productImageService->store($fileNameImage, $product);
-        $this->productAttributeService->store($request->attribute_ids, $product);
-        $this->productVariationService->store($request->variation_values, $request->category_id, $product);
-        $product->tags()->attach($request->tag_ids);
+        $this->productAttributeService->store($request['attribute_ids'], $product);
+        $this->productVariationService->store($request['variation_values'], $request['category_id'], $product);
+        $product->tags()->attach($request['tag_ids']);
         return $product;
     }
 
-    public function updateProductWithRelations(Product $product, $request):void
+    public function updateProductWithRelations($product, $request): void
     {
 
-            DB::beginTransaction();
-            $this->update($product, $request);
-            $this->productAttributeService->update($request->attribute_values);
-            $this->productVariationService->update($request->variation_values);
-            $product->tags()->sync($request->tag_ids);
-            DB::commit();
+        DB::beginTransaction();
+        $this->update($product, $request);
+        $this->productAttributeService->updateAttributes($request['attribute_values']);
+        $this->productVariationService->updateProductVariation($request['variation_values']);
+        $product = $this->repo->find($product);
+        $product->tags()->sync($request['tag_ids']);
+        DB::commit();
 
     }
 
@@ -84,9 +94,9 @@ class ProductService extends BaseService
     }
 
 
-    public function update(Product $product, array $input): void
+    public function update($product, array $input)
     {
-        $this->repo->update($product,[
+        $this->repo->update($product, [
             'name' => $input['name'],
             'brand_id' => $input['brand_id'],
             'description' => $input['description'],
@@ -96,7 +106,7 @@ class ProductService extends BaseService
         ]);
     }
 
-    public function UpdateCategoryId(Product $product, UpdateCategoryRequest $request): void
+    public function UpdateCategoryId($product, UpdateCategoryRequest $request): void
     {
         $product->update([
             'category_id' => $request->category_id
@@ -118,7 +128,8 @@ class ProductService extends BaseService
         $productVariations = $product->variations;
         return [$brands, $tags, $productAttributes, $productVariations];
     }
-    public function updateCategory(Product $product,UpdateCategoryRequest $request): void
+
+    public function updateCategory(Product $product, UpdateCategoryRequest $request): void
     {
         $request->validated();
         DB::beginTransaction();
@@ -128,10 +139,12 @@ class ProductService extends BaseService
         $this->productVariationService->change($request->variation_values, $category, $product);
         DB::commit();
     }
+
     public function getBrandAndTag(): array
     {
-        $brands = $this->repo->all();
-        $tags = $this->repo->all();
+
+        $brands = $this->brandService->all();
+        $tags = $this->tagService->all();
         return array($brands, $tags);
     }
 }

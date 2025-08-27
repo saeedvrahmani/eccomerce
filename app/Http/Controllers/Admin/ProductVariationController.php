@@ -16,9 +16,10 @@ class ProductVariationController extends Controller
         $this->productVariationService = $productVariationService;
     }
 
-    public function update($variationIds)
+    public function update(array $variationIds)
     {
-        $this->productVariationService->update($variationIds);
+
+        $this->productVariationService->updateProductVariation($variationIds);
     }
 
     public function change($variations, $attributeId, $product)

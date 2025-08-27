@@ -70,7 +70,7 @@
             </div>
 
             <div class="d-flex justify-content-center mt-5">
-                {{ $categories->render() }}
+{{--                {{ $categories->render() }}--}}
             </div>
         </div>
 

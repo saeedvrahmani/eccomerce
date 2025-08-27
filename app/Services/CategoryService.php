@@ -3,7 +3,7 @@
 namespace App\Services;
 
 
-
+use App\Models\Attribute;
 use App\Models\Category;
 use App\Services\Base\BaseService;
 use Illuminate\Support\Facades\DB;
@@ -16,10 +16,13 @@ class CategoryService extends BaseService
 {
     protected BaseRepository $repo;
 
-    public function __construct(CategoryRepository $repo)
+    protected AttributeService $attributeService;
+
+    public function __construct(CategoryRepository $repo, AttributeService $attributeService)
     {
         parent::__construct($repo);
         $this->repo = $repo;
+        $this->attributeService = $attributeService;
     }
 
     public function create(array $input): Model
@@ -31,12 +34,13 @@ class CategoryService extends BaseService
         });
     }
 
-    public function updateModel(Category $category, array $input): bool
+    public function updateModel($category, array $input): bool
     {
-        return DB::transaction(function () use ($category, $input) {
-            $category->update($this->extractCategoryFields($input));
+      return  DB::transaction(function () use ($category, $input) {
+        $updated =    $category->update($this->extractCategoryFields($input));
             $category->attributes()->detach();
             $this->syncAttributes($category, $input);
+            return $updated;
         });
     }
 
@@ -63,9 +67,10 @@ class CategoryService extends BaseService
 
     public function getData(): array
     {
+
         return [
             'parentCategories' => Category::where('parent_id', 0)->get(),
-            'attributes' => $this->repo->all(),
+            'attributes' => $this->attributeService->all(),
         ];
     }
 
