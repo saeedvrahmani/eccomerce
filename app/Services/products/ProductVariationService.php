@@ -4,6 +4,7 @@ namespace App\Services\products;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariation;
 use App\Services\CategoryService;
 use App\Services\Base\BaseService;
 use App\Repositories\BaseRepository;
@@ -14,13 +15,12 @@ class ProductVariationService extends BaseService
 {
     protected BaseRepository  $repo;
     protected CategoryService $categoryService ;
-    public function __construct(ProductVariationRepository $repo ,CategoryService $categoryService)
+    public function __construct(BaseRepository $repo ,CategoryService $categoryService)
     {
-        parent::__construct($repo);
-        $this->repo = $repo;
+        $this->repo = $repo->forModel(ProductVariation::class);
         $this->categoryService =$categoryService;
     }
-    public function store(array $variations, $category, $product)
+    public function store(array $variations, $category, $product): void
     {
         $category = $this->categoryService->find($category);
         $variationAttribute = $category->attributes()->wherePivot('is_variation', 1)->first();
@@ -37,7 +37,7 @@ class ProductVariationService extends BaseService
         }
     }
 
-    public function updateProductVariation( $variationIds)
+    public function updateProductVariation( $variationIds): void
     {
         foreach ($variationIds as $key => $value) {
             $productVariation = $this->repo->find($key);
@@ -57,7 +57,7 @@ class ProductVariationService extends BaseService
          $this->repo->delete($product);
     }
 
-    public function change(array $variations, Category $category, $product)
+    public function change(array $variations, Category $category, $product): void
     {
         $this->delete($product);
         $category->attributes()->wherePivot('is_variation', 1)->first()->id;

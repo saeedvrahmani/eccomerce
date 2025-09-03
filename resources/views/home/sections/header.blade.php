@@ -5,7 +5,7 @@
                 <div class="col-xl-2 col-lg-2">
                     <div class="logo pt-40">
                         <a href="{{ route('home.index') }}">
-                            <h3 class="font-weight-bold">WebProg.ir</h3>
+                            <h3 class="font-weight-bold">ECOMMERCE</h3>
                         </a>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
                                         سبد خرید شما خالی میباشد
                                     </p>
                                     <div class="shopping-cart-bottom">
-                                        
+
                                         <div class="shopping-cart-btn btn-hover text-center">
                                             <a class="default-btn" href="checkout.html">
                                                 ثبت سفارش
@@ -198,7 +198,7 @@
                 <div class="col-6">
                     <div class="mobile-logo">
                         <a href="{{ route('home.index') }}">
-                            <h4 class="font-weight-bold">WebProg.ir</h4>
+                            <h4 class="font-weight-bold">ECOMMERCE</h4>
                         </a>
                     </div>
                 </div>

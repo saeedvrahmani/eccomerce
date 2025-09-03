@@ -78,7 +78,7 @@
         <div class="container">
             <div class="row">
 
-                @foreach ($indexTopbanner->chunk(3)->first() as $banner)
+                @foreach ($indexTopBanner as $banner)
                     <div class="col-lg-4 col-md-4">
                         <div class="single-banner mb-30 scroll-zoom">
                             <a href="#">
@@ -92,7 +92,7 @@
                     </div>
                 @endforeach
 
-                @foreach ($indexTopbanner->chunk(3)->last() as $banner)
+                @foreach ($indexTopBanner as $banner)
                     <div class="col-lg-6 col-md-6">
                         <div class="single-banner mb-30 scroll-zoom">
                             <a href="{{ $banner->button_link }}"><img class="animated" src="{{ asset(env('BANNER_IMAGES_UPLOAD_PATH') . $banner->image) }}"
@@ -276,7 +276,7 @@
     <div class="banner-area pt-80 pb-120">
         <div class="container">
             <div class="row">
-                @foreach ($indexBottombanner as $banner)
+                @foreach ($indexBottomBanner as $banner)
                     <div class="col-lg-6 col-md-6 text-right">
                         <div class="single-banner mb-30 scroll-zoom">
                             <a href="{{ route('home.products.show' , ['product' => $product->slug]) }}"><img src="{{ asset(env('BANNER_IMAGES_UPLOAD_PATH') . $banner->image) }}" alt="" /></a>
@@ -394,10 +394,10 @@
                                     </ul>
                                 </div>
 
-                                <form action="{{ route('home.cart.add') }}" method="POST"> 
+                                <form action="{{ route('home.cart.add') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                    
+
                                     @if($product->quantity_check)
                                         @php
                                             if($product->sale_check)
@@ -424,7 +424,7 @@
                                         <div class="pro-details-quality">
                                             <div class="cart-plus-minus">
                                                 <input class="cart-plus-minus-box quantity-input" type="text" name="qtybutton" value="1" data-max="5" />
-                                               
+
                                             </div>
                                             <div class="pro-details-cart">
                                                 <button type="submit">افزودن به سبد خرید</button>

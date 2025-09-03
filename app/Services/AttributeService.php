@@ -11,9 +11,8 @@ class AttributeService extends BaseService
 {
     protected BaseRepository $repo;
 
-    public function __construct(AttributeRepository $repo)
+    public function __construct(BaseRepository $repo)
     {
-        parent::__construct($repo);
         $this->repo = $repo;
     }
 

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -12,9 +13,20 @@ class BaseRepository implements BaseRepositoryInterface
 
     protected int $cacheTtl = 3600;
 
-    public function __construct(Model $model)
+    public function __construct()
     {
-        $this->model = $model;
+
+    }
+
+    public function query(): Builder
+    {
+        return $this->model->newQuery();
+    }
+
+    public function forModel(string $modelClass):BaseRepository
+    {
+        $this->model = new $modelClass;
+        return $this;
     }
 
     public function paginate(int $prePage = 15)

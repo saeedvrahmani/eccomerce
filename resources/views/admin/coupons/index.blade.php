@@ -24,43 +24,38 @@
                 <table class="table table-bordered table-striped text-center">
 
                     <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>نام</th>
-                            <th>کد</th>
-                            <th>نوع</th>
-                            <th>تاریخ انقضا</th>
-                            <th>عملیات</th>
-                        </tr>
+                    <tr>
+                        <th>#</th>
+                        <th>نام</th>
+                        <th>کد</th>
+                        <th>نوع</th>
+                        <th>تاریخ انقضا</th>
+                        <th>عملیات</th>
+                    </tr>
                     </thead>
                     <tbody>
-                        @foreach ($coupons as $key => $coupon)
-                            <tr>
-                                <th>
-                                    {{ $coupons->firstItem() + $key }}
-                                </th>
-                                <th>
-                                    {{ $coupon->name }}
-                                </th>
-                                <th>
-                                    {{ $coupon->code }}
-                                </th>
-                                <th>
-                                    {{ $coupon->type }}
-                                </th>
-                                <th>
-                                    {{ verta($coupon->expired_at) }}
-                                </th>
-                                <th>
-                                    <a class="btn btn-sm btn-outline-success"
-                                        href="{{ route('admin.coupons.show', ['coupon' => $coupon->id]) }}">نمایش</a>
-                                    <a class="btn btn-sm btn-outline-info mr-3"
-                                        href="{{ route('admin.coupons.edit', ['coupon' => $coupon->id]) }}">ویرایش</a>
-                                        <a class="btn btn-sm btn-outline-danger mr-3"
-                                        href="{{ route('admin.coupons.destroy', ['coupon' => $coupon->id]) }}">حذف</a>
-                                </th>
-                            </tr>
-                        @endforeach
+                    @foreach ($coupons as $key => $coupon)
+                        <tr>
+                            <th>
+                                {{ $coupons->firstItem() + $key }}
+                            </th>
+                            <th>
+                                {{ $coupon->name }}
+                            </th>
+                            <th>
+                                {{ $coupon->code }}
+                            </th>
+                            <th>
+                                {{ $coupon->type }}
+                            </th>
+                            <th>
+                                {{ verta($coupon->expired_at) }}
+                            </th>
+                            <th><a class="btn btn-sm btn-outline-danger mr-3"
+                                   href="{{ route('admin.coupons.destroy', ['coupon' => $coupon->id]) }}">حذف</a>
+                            </th>
+                        </tr>
+                    @endforeach
                     </tbody>
                 </table>
             </div>

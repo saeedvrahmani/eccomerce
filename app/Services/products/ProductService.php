@@ -5,13 +5,13 @@ namespace App\Services\products;
 
 use App\Models\Product;
 use App\Models\Category;
-use App\Services\BrandService;
 use App\Services\TagService;
+use App\Services\BrandService;
 use Illuminate\Support\Facades\DB;
 use App\Services\Base\BaseService;
 use App\Repositories\BaseRepository;
 use App\Http\Requests\ProductRequest;
-use App\Repositories\ProductRepository;
+use Illuminate\Database\Eloquent\Collection;
 use App\Http\Requests\UpdateCategoryRequest;
 
 class ProductService extends BaseService
@@ -24,7 +24,7 @@ class ProductService extends BaseService
     protected BrandService $brandService;
 
     public function __construct(
-        ProductRepository       $repo,
+        BaseRepository       $repo,
         ProductImageService     $productImageService,
         ProductVariationService $productVariationService,
         ProductAttributeService $productAttributeService,
@@ -32,12 +32,13 @@ class ProductService extends BaseService
         TagService              $tagService
     )
     {
-        parent::__construct($repo);
+
         $this->productImageService = $productImageService;
         $this->productAttributeService = $productAttributeService;
         $this->productVariationService = $productVariationService;
         $this->brandService = $brandService;
         $this->tagService = $tagService;
+        $this->repo =$repo->forModel(Product::class);
     }
 
     public function getCreateFormData(): array
@@ -94,7 +95,7 @@ class ProductService extends BaseService
     }
 
 
-    public function update($product, array $input)
+    public function update($product, array $input): void
     {
         $this->repo->update($product, [
             'name' => $input['name'],
@@ -142,9 +143,16 @@ class ProductService extends BaseService
 
     public function getBrandAndTag(): array
     {
-
         $brands = $this->brandService->all();
         $tags = $this->tagService->all();
         return array($brands, $tags);
+    }
+
+    public function getActive(int $limit = null):Collection
+    {
+      return  $this->repo->query()
+            ->where('is_active', 1)
+            ->get()
+            ->take($limit);
     }
 }

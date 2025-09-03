@@ -5,7 +5,7 @@ use App\Models\Order;
 use Carbon\Carbon;
 use Hekmatinasser\Verta\Verta;
 
-function generateFileName($name)
+function generateFileName($name): string
 {
     $year = Carbon::now()->year;
     $month = Carbon::now()->month;
@@ -17,7 +17,7 @@ function generateFileName($name)
     return $year . '_' . $month . '_' . $day . '_' . $hour . '_' . $minute . '_' . $second . '_' . $microsecond . '_' . $name;
 }
 
-function convertShamsiToGregorianDate($date)
+function convertShamsiToGregorianDate($date): ?string
 {
 
     if ($date == null) {
@@ -30,7 +30,7 @@ function convertShamsiToGregorianDate($date)
 
     return implode("-", $arrayGergorianDate) . " " . $shamsiDateSplit[3];
 }
-function cartTotalSaleAmount()
+function cartTotalSaleAmount(): float|int
 {
     $cartTotalSaleAmount = 0;
     foreach (\Cart::getContent() as $item) {
@@ -51,7 +51,7 @@ function cartTotalDeliveryAmount()
 
     return $cartTotalDeliveryAmount;
 }
-function checkCoupon($code)
+function checkCoupon($code): array
 {
 
     $coupon =  Coupon::where('code', $code)->where('expired_at', '>', Carbon::now())->first();

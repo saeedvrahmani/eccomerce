@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Tag;
 use App\Repositories\BaseRepository;
 use App\Repositories\TagRepository;
 use App\Services\Base\BaseService;
@@ -9,9 +10,9 @@ use App\Services\Base\BaseService;
 class TagService extends BaseService
 {
 protected BaseRepository $repo;
-    public function __construct(TagRepository $repo)
+    public function __construct(BaseRepository $repo)
     {
-        parent::__construct($repo);
-        $this->repo = $repo;
+
+        $this->repo = $repo->forModel(Tag::class);
     }
 }

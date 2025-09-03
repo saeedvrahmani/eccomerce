@@ -3,83 +3,55 @@
 namespace App\Http\Controllers\Home;
 
 use Cart;
-use App\Models\Product;
+use App\Services\CartService;
 use Illuminate\Http\Request;
-use App\Models\ProductVariation;
+use App\Http\Requests\CartRequest;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 
 class CartController extends Controller
 {
-    public function add(Request $request)
+    protected CartService $cartService;
+
+    public function __construct(CartService $cartService)
     {
-        $request->validate([
-            'product_id' => 'required',
-            'qtybutton' => 'required'
-        ]);
-
-        $product = Product::findOrFail($request->product_id);
-        $productVariation = ProductVariation::findOrFail(json_decode($request->variation)->id);
-
-        if ($request->qtybutton > $productVariation->quantity) {
-            alert()->error('تعداد وارد شده از محصول درست نمی باشد', 'دقت کنید');
-            return redirect()->back();
-        }
-
-        $rowId = $product->id . '-' . $productVariation->id;
-
-        if (Cart::get($rowId) == null) {
-            Cart::add(array(
-                'id' => $rowId,
-                'name' => $product->name,
-                'price' => $productVariation->is_sale ? $productVariation->sale_price : $productVariation->price,
-                'quantity' => $request->qtybutton,
-                'attributes' => $productVariation->toArray(),
-                'associatedModel' => $product
-            ));
+        $this->cartService = $cartService;
+    }
+    public function add(CartRequest $request): RedirectResponse
+    {
+        $result = $this->cartService->addToCart($request->validated());
+        if ($result === false) {
+            alert()->error('تعداد وارد شده از محصول درست نمی‌باشد', 'دقت کنید');
+        } elseif ($result === 'exists') {
+            alert()->warning('محصول مورد نظر قبلاً در سبد خرید شما بوده است', 'دقت کنید');
         } else {
-            alert()->warning('محصول مورد نظر به سبد خرید شما اضافه شده است', 'دقت کنید');
-            return redirect()->back();
+            alert()->success('محصول مورد نظر به سبد خرید اضافه شد', 'باتشکر');
         }
-
-        alert()->success('محصول مورد نظر به سبد خرید شما اضافه شد', 'باتشکر');
         return redirect()->back();
     }
-
-    public function index()
+    public function index():View
     {
         return view('home.cart.index');
     }
 
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $request->validate([
             'qtybutton' => 'required'
         ]);
-
-        foreach ($request->qtybutton as $rowId => $quantity) {
-
-            $item = Cart::get($rowId);
-
-            if ($quantity > $item->attributes->quantity) {
-                alert()->error('تعداد وارد شده از محصول درست نمی باشد', 'دقت کنید');
-                return redirect()->back();
-            }
-
-            Cart::update($rowId, array(
-                'quantity' => array(
-                    'relative' => false,
-                    'value' => $quantity
-                ),
-            ));
+        $result = $this->cartService->updateCart($request);
+        if($result ===false){
+            alert()->error('تعداد وارد شده از محصول درست نمی باشد', 'دقت کنید');
+        }else{
+            alert()->success('سبد خرید شما ویرایش شد', 'باتشکر');
         }
-
-        alert()->success('سبد خرید شما ویرایش شد', 'باتشکر');
         return redirect()->back();
     }
-    public function remove($rowId)
+    public function remove($rowId): RedirectResponse
     {
-        Cart::remove($rowId);
+        $this->cartService->delete($rowId);
         alert()->success('محصول مورد نظر از سبد خرید شما حذف شد', 'باتشکر');
         return redirect()->back();
     }
@@ -89,7 +61,7 @@ class CartController extends Controller
         alert()->warning('سبد خرید شما پاک شد', 'دقت کنید');
         return redirect()->back();
     }
-    public function checkcoupon(Request $request)
+    public function checkCoupon(Request $request): RedirectResponse
     {
         $request->validate([
             'code' => 'required',
@@ -101,8 +73,8 @@ class CartController extends Controller
         $result = checkCoupon($request->code);
 
         if (array_key_exists('error', $result)) {
-           alert()->error($result['error']);
-        }else{
+            alert()->error($result['error']);
+        } else {
             alert()->success($result['success']);
         }
         return redirect()->back();

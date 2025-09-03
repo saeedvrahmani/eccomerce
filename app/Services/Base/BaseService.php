@@ -11,10 +11,10 @@ class BaseService
 {
     protected BaseRepository $repo;
 
-    public function __construct(BaseRepository $repo)
-    {
-        $this->repo = $repo;
-    }
+//    public function __construct(BaseRepository $repo)
+//    {
+//        $this->repo = $repo;
+//    }
 
     public function paginate($prePage)
     {

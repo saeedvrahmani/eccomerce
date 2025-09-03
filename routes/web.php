@@ -38,7 +38,7 @@ Route::prefix('admin-panel/management')->name('admin.')->group(function () {
 
     // BANNER ROUTE
     Route::resource('banners', BannerController::class);
-    //get category atrribute
+    //get category atrributes
     Route::get('/category-attributes/{category}', [CategoryController::class, 'getCategoryAttributes']);
 
 
@@ -75,7 +75,7 @@ Route::post('/add-to-cart', [CartController::class, 'add'])->name('home.cart.add
 Route::put('/cart', [CartController::class, 'update'])->name('home.cart.update');
 Route::get('/remove-from-cart/{rowId}', [CartController::class, 'remove'])->name('home.cart.remove');
 Route::put('/cart-clear', [CartController::class, 'clear'])->name('home.cart.clear');
-Route::post('/cart-checkcoupon', [CartController::class, 'checkcoupon'])->name('home.cart.checkcoupon');
+Route::post('/cart-checkcoupon', [CartController::class, 'checkCoupon'])->name('home.cart.checkcoupon');
 
 Route::get('/test', function () {
     // auth()->logout();

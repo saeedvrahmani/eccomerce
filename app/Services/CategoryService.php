@@ -18,10 +18,10 @@ class CategoryService extends BaseService
 
     protected AttributeService $attributeService;
 
-    public function __construct(CategoryRepository $repo, AttributeService $attributeService)
+    public function __construct(BaseRepository $repo, AttributeService $attributeService)
     {
-        parent::__construct($repo);
-        $this->repo = $repo;
+
+        $this->repo = $repo->forModel(Category::class);
         $this->attributeService = $attributeService;
     }
 
