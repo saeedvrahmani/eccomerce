@@ -5,17 +5,11 @@ namespace App\Services\Base;
 
 use App\Repositories\BaseRepository;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 class BaseService
 {
     protected BaseRepository $repo;
-
-//    public function __construct(BaseRepository $repo)
-//    {
-//        $this->repo = $repo;
-//    }
-
+    
     public function paginate($prePage)
     {
         return $this->repo->paginate($prePage);

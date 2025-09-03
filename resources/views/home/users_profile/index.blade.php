@@ -170,7 +170,7 @@
                                                 <div>
                                                     <address>
                                                         <p>
-                                                            <strong> علی شیخ </strong>
+                                                            <strong>  سعید رحمانی </strong>
                                                             <span class="mr-2"> عنوان آدرس : <span> منزل </span> </span>
                                                         </p>
                                                         <p>
@@ -268,7 +268,7 @@
                                                 <div>
                                                     <address>
                                                         <p>
-                                                            <strong> علی شیخ </strong>
+                                                            <strong> سعید رحمانی</strong>
                                                             <span class="mr-2"> عنوان آدرس : <span> محل کار </span>
                                                             </span>
                                                         </p>
@@ -462,7 +462,7 @@
                                                                 </div>
                                                                 <div>
                                                                     در تاریخ :
-                                                                    22 تیر 1399
+
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -490,7 +490,7 @@
                                                                 </div>
                                                                 <div>
                                                                     در تاریخ :
-                                                                    22 تیر 1399
+
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -516,7 +516,7 @@
                                                                 </div>
                                                                 <div>
                                                                     در تاریخ :
-                                                                    22 تیر 1399
+
                                                                 </div>
                                                             </div>
                                                         </div>

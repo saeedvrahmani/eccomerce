@@ -75,7 +75,7 @@ Route::post('/add-to-cart', [CartController::class, 'add'])->name('home.cart.add
 Route::put('/cart', [CartController::class, 'update'])->name('home.cart.update');
 Route::get('/remove-from-cart/{rowId}', [CartController::class, 'remove'])->name('home.cart.remove');
 Route::put('/cart-clear', [CartController::class, 'clear'])->name('home.cart.clear');
-Route::post('/cart-checkcoupon', [CartController::class, 'checkCoupon'])->name('home.cart.checkcoupon');
+Route::post('/cart-checkCoupon', [CartController::class, 'checkCoupon'])->name('home.cart.checkcoupon');
 
 Route::get('/test', function () {
     // auth()->logout();

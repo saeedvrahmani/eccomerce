@@ -19,7 +19,7 @@ Fully featured e-commerce platform with Laravel
 
 # Features
 
-this project inclode under param 
+this project include under param 
 
 
 
@@ -41,3 +41,5 @@ this project inclode under param
 16. User authentication, including Google login and OTP (phone number verification).
 17. User management with role-based access control.
 18. Map integration on the contact us page.
+19. use repository pattern and service pattern for separate logic layer and database layer
+20. use system caching for more less use database and decrease query 

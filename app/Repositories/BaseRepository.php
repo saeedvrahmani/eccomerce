@@ -99,13 +99,13 @@ class BaseRepository implements BaseRepositoryInterface
         Cache::forget($key);
     }
 
-    protected function clearListCache()
+    protected function clearListCache(): void
     {
         $key = config('cache_keys.' . $this->model->getTable() . '_list', $this->model->getTable() . '_list');
         $this->cacheForget($key);
     }
 
-    protected function clearItemCache($id)
+    protected function clearItemCache($id): void
     {
         $key = config('cache_keys.' . $this->model->getTable() . '_item', $this->model->getTable() . '_item_%d');
         $this->cacheForget(sprintf($key, $id));
